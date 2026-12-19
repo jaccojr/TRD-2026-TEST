@@ -1,25 +1,12 @@
 name: Fetch weather
 
 on:
-  schedule:
-    # Hourly, offset from :00 -- GitHub's own docs warn the top of every hour is the highest-
-    # congestion moment for scheduled workflows across all of GitHub Actions (basically every
-    # repo's lazy default cron fires at once), and that's the single biggest lever we have over
-    # actual run cadence.
-    #
-    # 2026-09-12: moved :07 -> :30. This trigger is the BACKUP; the external cron-job.org job
-    # hitting workflow_dispatch is the primary and fires punctually at :00 (measured: 99 of 120
-    # consecutive commits landed at :00-:04, median gap exactly 60 min). At :07 the backup sat
-    # only seven minutes behind the primary, which made it nearly useless as redundancy -- an
-    # hour-long outage of cron-job.org would take out both -- while putting the two firings
-    # close enough to overlap and collide on the push. :30 is the maximum separation on an
-    # hourly cadence: worst-case staleness drops from ~60 min to ~30 min, and the two triggers
-    # no longer contend.
-    #
-    # Native schedule: is measured at ~21 runs where 96 were scheduled over 4 days, all of them
-    # drifted -- i.e. ~20% reliability. It is redundancy only; never rely on it alone. See the
-    # cron standing decision in trd2026-todo.md.
-    - cron: "30 * * * *"
+  # 2026-12-19: hourly schedule disabled -- TRD-2026 event is over (13-18 Sept 2026) and the
+  # failing runs were generating notifications. To re-enable, restore:
+  #   schedule:
+  #     - cron: "30 * * * *"
+  # (The 30-minute offset was chosen as backup to the external cron-job.org trigger that
+  # calls workflow_dispatch at :00; native schedule measured ~20% reliable, redundancy only.)
   workflow_dispatch: {}
 
 permissions:
